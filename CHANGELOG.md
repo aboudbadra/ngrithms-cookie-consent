@@ -5,7 +5,7 @@ All notable changes to `@ngrithms/cookie-consent` will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.0] — [Unreleased]
+## [0.6.0] — [2026-05-17]
 
 Practical-config pass. Until now, the only way to build a consent config was to spread a whole preset category (`ANALYTICS_PRESET`, `MARKETING_PRESET`, …) — fine for a quick start, ergonomically painful for real apps where the toggle set rarely matches a preset 1:1. v0.6 makes individual cookie items first-class exports and adds a small `makeCategory` helper so consumers can pick exactly the tools they integrated and group them how they actually think about them. Presets stay; this is purely additive.
 
