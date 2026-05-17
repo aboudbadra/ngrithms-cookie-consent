@@ -31,13 +31,14 @@ npm install @ngrithms/cookie-consent
 
 ## Quick start
 
-```ts
-// main.ts
-import { bootstrapApplication } from '@angular/platform-browser';
-import { provideCookieConsent, ANALYTICS_PRESET, MARKETING_PRESET } from '@ngrithms/cookie-consent';
-import { App } from './app/app';
+Three files — matches what `ng new` scaffolds.
 
-bootstrapApplication(App, {
+```ts
+// src/app/app.config.ts — register the provider
+import { ApplicationConfig } from '@angular/core';
+import { provideCookieConsent, ANALYTICS_PRESET, MARKETING_PRESET } from '@ngrithms/cookie-consent';
+
+export const appConfig: ApplicationConfig = {
   providers: [
     provideCookieConsent({
       privacyPolicyUrl: '/privacy',
@@ -45,7 +46,7 @@ bootstrapApplication(App, {
       categories: [ANALYTICS_PRESET, MARKETING_PRESET],
     }),
   ],
-});
+};
 ```
 
 ```ts
@@ -63,7 +64,7 @@ export class AppComponent {}
 ```
 
 ```html
-<!-- app.html -->
+<!-- src/app/app.component.html -->
 <ngr-consent-banner></ngr-consent-banner>
 <ngr-consent-badge></ngr-consent-badge>
 
@@ -72,10 +73,12 @@ export class AppComponent {}
 </div>
 ```
 
-```scss
-/* styles.scss — pick a theme, or skip this and theme it yourself */
+```css
+/* src/styles.css — pick a theme, or skip this and theme it yourself */
 @import '@ngrithms/cookie-consent/themes/default.css';
 ```
+
+> Prefer the inline `bootstrapApplication(App, { providers: [...] })` style? It works too — just put `provideCookieConsent(...)` in that `providers` array instead of in `app.config.ts`. Both produce identical results; the `app.config.ts` split above matches the default Angular scaffold.
 
 ## Documentation
 
