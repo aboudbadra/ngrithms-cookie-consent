@@ -102,21 +102,79 @@ Category   (visual group, e.g. "Analytics")
 
 Each `CookieItem.key` is the value you pass to `*ngrIfConsent="'<key>'"` and to `ConsentService.isGranted(...)`. Keep keys stable across releases — if you need to rename one later, see [Migrating persisted state](#migrating-persisted-state-across-key-renames).
 
-## Presets
+## Building your categories
 
-Ship time-tested category shapes you can drop in or extend:
+The categories you pass to `provideCookieConsent({ categories: [...] })` are the toggle groups in the consent UI. There are three ways to assemble one:
+
+1. **Drop in a preset** — fastest for prototypes.
+2. **Build a category from items with `makeCategory(...)`** — recommended for real apps, where your toggle set rarely matches a preset 1:1.
+3. **Spread a preset and extend it** — when you want a preset's items plus a custom one.
 
 ```ts
-import { ANALYTICS_PRESET, MARKETING_PRESET, FUNCTIONAL_PRESET, SOCIAL_PRESET, ADVERTISING_PRESET } from '@ngrithms/cookie-consent';
+import {
+  provideCookieConsent,
+  makeCategory,
+  // presets (bundles of items under one heading)
+  ANALYTICS_PRESET, FUNCTIONAL_PRESET,
+  // individual items — pick exactly what you integrated
+  GOOGLE_ADS, META_PIXEL,
+} from '@ngrithms/cookie-consent';
 
 provideCookieConsent({
   categories: [
-    ANALYTICS_PRESET,                                 // drop in
-    { ...MARKETING_PRESET, items: [...MARKETING_PRESET.items, myCustom] }, // extend
-    { key: 'social', name: 'Embeds', items: [...] },  // fully custom
+    // 1. Drop in a preset as-is.
+    ANALYTICS_PRESET,
+
+    // 2. Hand-build a category from items — group them how YOU think about them.
+    //    Useful when the preset taxonomy doesn't match your real toggle set.
+    makeCategory({
+      key: 'tracking',
+      name: { en: 'Tracking & Ads', fr: 'Suivi & publicités' },
+      description: { en: 'Conversion tracking and remarketing.' },
+      items: [GOOGLE_ADS, META_PIXEL],
+    }),
+
+    // 3. Spread a preset and append your own one-off CookieItem.
+    { ...FUNCTIONAL_PRESET, items: [...FUNCTIONAL_PRESET.items, myCustomItem] },
   ],
 });
 ```
+
+### Available items
+
+| Family | Items |
+|---|---|
+| Analytics | `GOOGLE_ANALYTICS`, `HOTJAR`, `MIXPANEL` |
+| Marketing | `GOOGLE_TAG_MANAGER`, `META_PIXEL`, `LINKEDIN_INSIGHT` |
+| Advertising | `GOOGLE_ADS`, `MICROSOFT_ADS` |
+| Functional | `PREFERENCES`, `LIVE_CHAT` |
+| Social embeds | `YOUTUBE`, `TWITTER`, `VIMEO` |
+
+The keys these items carry (`google_analytics`, `google_ads`, etc.) are what `*ngrIfConsent="'<key>'"` and the rest of the integration patterns check. They are part of the public contract and stable across patch releases.
+
+### Available presets
+
+`ANALYTICS_PRESET`, `MARKETING_PRESET`, `ADVERTISING_PRESET`, `FUNCTIONAL_PRESET`, `SOCIAL_PRESET` — each bundles the items shown in the table above under one category heading. Use them for quick-start; switch to `makeCategory` when your real toggle set diverges (which it usually will).
+
+### `makeCategory(spec)`
+
+Typed builder for hand-assembled categories with light validation:
+
+- Throws if `spec.key === 'essential'` (reserved — customise the essential category via `config.essential`).
+- Throws on duplicate item keys within the same spec.
+
+```ts
+import { makeCategory, type CategorySpec } from '@ngrithms/cookie-consent';
+
+const tracking = makeCategory({
+  key: 'tracking',
+  name: { en: 'Tracking & Ads' },
+  description: { en: 'Conversion tracking and remarketing.' }, // optional
+  items: [GOOGLE_ANALYTICS, GOOGLE_ADS],
+});
+```
+
+Need a one-off `CookieItem`? Define it inline in the `items` array — it just has to satisfy the `CookieItem` type (key, name, description, optional `cookies`, etc.).
 
 ## Integration patterns
 

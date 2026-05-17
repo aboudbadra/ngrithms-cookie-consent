@@ -2,10 +2,13 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 import {
   provideCookieConsent,
+  makeCategory,
   ANALYTICS_PRESET,
-  MARKETING_PRESET,
   FUNCTIONAL_PRESET,
   SOCIAL_PRESET,
+  GOOGLE_ADS,
+  META_PIXEL,
+  LINKEDIN_INSIGHT,
 } from '@ngrithms/cookie-consent';
 
 import { routes } from './app.routes';
@@ -26,7 +29,24 @@ export const appConfig: ApplicationConfig = {
       showLanguageSwitcher: true,
       position: 'bottom-bar',
       theme: 'default',
-      categories: [ANALYTICS_PRESET, MARKETING_PRESET, FUNCTIONAL_PRESET, SOCIAL_PRESET],
+      // Mixed config: two presets dropped in as-is, one hand-assembled category showing the
+      // v0.6 `makeCategory` + item-level imports pattern. The custom "Tracking & Ads" category
+      // pulls items from what would otherwise be split across MARKETING_PRESET and
+      // ADVERTISING_PRESET — a realistic real-world grouping that no single preset captures.
+      categories: [
+        ANALYTICS_PRESET,
+        makeCategory({
+          key: 'tracking',
+          name: { en: 'Tracking & Ads', fr: 'Suivi & publicités' },
+          description: {
+            en: 'Conversion tracking, retargeting, and audience pixels.',
+            fr: 'Suivi des conversions, reciblage et pixels d\'audience.',
+          },
+          items: [GOOGLE_ADS, META_PIXEL, LINKEDIN_INSIGHT],
+        }),
+        FUNCTIONAL_PRESET,
+        SOCIAL_PRESET,
+      ],
       customLanguages: {
         'brand-en': {
           languageKey: 'brand-en',

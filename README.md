@@ -80,6 +80,39 @@ export class AppComponent {}
 
 > Prefer the inline `bootstrapApplication(App, { providers: [...] })` style? It works too — just put `provideCookieConsent(...)` in that `providers` array instead of in `app.config.ts`. Both produce identical results; the `app.config.ts` split above matches the default Angular scaffold.
 
+## Building custom categories
+
+The preset above is the fastest path. Most real apps end up wanting *some* items from a preset and not others — so v0.6 made every cookie item a first-class export, and added a `makeCategory(...)` helper for hand-assembled categories:
+
+```ts
+import {
+  provideCookieConsent, makeCategory,
+  GOOGLE_ANALYTICS, GOOGLE_ADS, META_PIXEL, YOUTUBE,
+} from '@ngrithms/cookie-consent';
+
+provideCookieConsent({
+  categories: [
+    makeCategory({
+      key: 'analytics',
+      name: { en: 'Analytics' },
+      items: [GOOGLE_ANALYTICS],     // just GA, not the whole preset
+    }),
+    makeCategory({
+      key: 'tracking',
+      name: { en: 'Tracking & Ads' },
+      items: [GOOGLE_ADS, META_PIXEL],  // group them how YOU think about them
+    }),
+    makeCategory({
+      key: 'embeds',
+      name: { en: 'Third-party embeds' },
+      items: [YOUTUBE],
+    }),
+  ],
+});
+```
+
+See the [library README](./projects/cookie-consent/README.md#building-your-categories) for the full list of available items and detailed patterns.
+
 ## Documentation
 
 Full API reference, configuration options, recipes (Google Consent Mode v2, custom themes, headless mode, SSR, schema migration), and details on `ScriptLoaderService` / `*ngrIfConsent` / the reactive `ConsentService` API live in the published library README:
