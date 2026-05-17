@@ -5,6 +5,23 @@ All notable changes to `@ngrithms/cookie-consent` will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] — [Unreleased]
+
+Practical-config pass. Until now, the only way to build a consent config was to spread a whole preset category (`ANALYTICS_PRESET`, `MARKETING_PRESET`, …) — fine for a quick start, ergonomically painful for real apps where the toggle set rarely matches a preset 1:1. v0.6 makes individual cookie items first-class exports and adds a small `makeCategory` helper so consumers can pick exactly the tools they integrated and group them how they actually think about them. Presets stay; this is purely additive.
+
+### Added
+
+- **Individual `CookieItem` exports** — every item previously locked inside a preset is now a named top-level export: `GOOGLE_ANALYTICS`, `HOTJAR`, `MIXPANEL` (analytics); `GOOGLE_TAG_MANAGER`, `META_PIXEL`, `LINKEDIN_INSIGHT` (marketing); `GOOGLE_ADS`, `MICROSOFT_ADS` (advertising); `PREFERENCES`, `LIVE_CHAT` (functional); `YOUTUBE`, `TWITTER`, `VIMEO` (social). Pick the ones you actually use; group them under whatever category you want.
+- **`makeCategory({ key, name, description?, items })` helper** — typed builder for hand-assembling a category from individual items, with light validation: throws if `key === 'essential'` (reserved for the implicit essential category) and throws on duplicate item keys within the same spec. `CategorySpec` type also exported for callers who want to type the input separately.
+
+### Internal
+
+- Preset files (`analytics.preset.ts`, etc.) now import items from a new `lib/items/` directory rather than duplicating each item's data inline. Single source of truth for every cookie item across presets and direct consumers. Public surface and preset behaviour unchanged.
+
+### Tests
+
+- 151 passing (up from 130). New: every item export's key is stable; every item has a non-empty name and description; `makeCategory` passes through fields unchanged; accepts string-form name without coercion; omits description when not provided; rejects the reserved `essential` key; rejects duplicate item keys; dedupes the listed duplicates in error messages; accepts an empty `items` array.
+
 ## [0.5.0] — 2026-05-17
 
 Accessibility pass — the work blocking a 1.0 cut. Keyboard and screen-reader users can now actually use the modal end-to-end, and the banner stops misrepresenting itself as a modal dialog. No public API surface changed; existing apps upgrade without code edits.
@@ -34,12 +51,6 @@ Accessibility pass — the work blocking a 1.0 cut. Keyboard and screen-reader u
 ### Tests
 
 - 130 passing (up from 120). New: banner `role=region` + `aria-labelledby`; language switcher `aria-label`; banner re-open moves focus to Customise; banner does not steal focus on initial page load; modal Escape-closes; focus moves into dialog on open; focus returns to trigger on close; sibling `inert` applied on open and cleared on close; essential items expose a disabled checked checkbox; details toggle exposes aria-expanded/controls; th carries scope=col; toggles linked to description via aria-describedby; modal does not steal focus to fallback on initial render before first open.
-
-### Deferred (planned for v0.5.1 polish)
-
-- Body scroll lock while modal is open.
-- Focus-management config knob for apps that want to suppress the trap (e.g. testing harnesses).
-- Optional `bannerMode: 'modal'` config that makes the banner a real focus-trapping dialog for apps that want GDPR-style "user must decide before doing anything" behaviour — also resolves the Safari + kbd-nav-off banner Tab-cycle limitation for those apps.
 
 ## [0.4.0] — 2026-05-15
 

@@ -21,7 +21,13 @@ export { ScriptLoaderService, type ScriptLoadOptions } from './lib/services/scri
 // Types
 export * from './lib/types';
 
-// Presets
+// Cookie items (hand-pick individual items for custom categories)
+export * from './lib/items';
+
+// Category builder for hand-assembled categories
+export { makeCategory, type CategorySpec } from './lib/make-category';
+
+// Presets (bundles of items — convenient for quick-start)
 export * from './lib/presets';
 
 // Tokens — for advanced override
