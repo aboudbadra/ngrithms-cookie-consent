@@ -7,6 +7,8 @@ Modern Angular cookie consent — **standalone components**, **signal-based stat
 
 > Built as a from-scratch replacement for the abandoned NgModule-era consent libraries. Designed for Angular 17 and up.
 
+**Project home:** [ngrithms.aalbadra.workers.dev/cookie-consent](https://ngrithms.aalbadra.workers.dev/cookie-consent) &middot; part of the [@ngrithms](https://ngrithms.aalbadra.workers.dev) family of modern Angular utilities.
+
 ## Features
 
 - ✅ Standalone components, no `NgModule`, no `forRoot()`
