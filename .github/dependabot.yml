@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       # Angular majors (e.g. 22) need a coordinated upgrade: every @angular/*
       # package, the CLI, ng-packagr and the TypeScript version they require.
@@ -28,7 +28,7 @@ updates:
       angular-security:
         applies-to: security-updates
         patterns: ["@angular/*", "@angular-devkit/*", "@schematics/angular", "ng-packagr"]
-      # Everything else: one weekly PR for minor and patch bumps...
+      # Everything else: one monthly PR for minor and patch bumps...
       minor-and-patch:
         applies-to: version-updates
         update-types: ["minor", "patch"]
